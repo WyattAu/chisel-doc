@@ -5842,9 +5842,9 @@ checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 
 [[package]]
 name = "script-gate-kit"
-version = "0.1.0"
+version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d5c50da0508299af72754403e26184adcb770ecdbe65345d67d40df3ecdc0908"
+checksum = "2b1b338b72fa0d9b01ca7d8b9afdb0dcf3ee3d0068283c6f53d7ccdaf5d7f824"
 dependencies = [
  "thiserror 2.0.21",
 ]

@@ -18,6 +18,9 @@ script-gate-kit = "=0.1.2"
 craft-ui = { git = "https://github.com/storytold/craft-libs", version = "0.1.0", rev = "5c874d51eeb3de70e735c8ce87a59a7dedd47675", features = ["serde"] }
 # Quit the macOS way (#1136): ⌘Q asks about unsaved changes, and closing quits through `terminate:`.
 craft-quit = { git = "https://github.com/storytold/craft-libs", version = "0.1.0", rev = "f58bc1a3df490992d633393d0898af0588ce882c" }
+# Estate canonical base64 (survey 2026-12-04); unpublished upstream — pinned
+# rev, same consumption pattern as craft-libs.
+crypto-primitives = { git = "https://github.com/WyattAu/crypto-primitives", rev = "f38948a0ec69c1a8b0efbbdea0f4b7f8d1c04663" }
 # Shared system spooler; document composition remains in pdfcraft-print.
 craft-print = { git = "https://github.com/storytold/craft-libs", version = "0.1.0", rev = "666c358065261a2816b376fa3bb10538dbf53040" }
 # internal

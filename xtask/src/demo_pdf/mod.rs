@@ -57,7 +57,7 @@ pub fn run(args: &[String]) -> Result<()> {
     let html = html
         .replace("{{ASSETS}}", &file_url(&root.join("assets")))
         .replace("{{FONTS}}", &file_url(&fonts))
-        .replace("{{MANDELBROT_PNG}}", &format!("data:image/png;base64,{}", raster::base64(&png)));
+        .replace("{{MANDELBROT_PNG}}", &format!("data:image/png;base64,{}", crypto_primitives::base64::base64_encode(&png)));
     let html_path = build.join("showcase.html");
     fs::write(&html_path, html)?;
 

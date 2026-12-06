@@ -1469,6 +1469,11 @@ dependencies = [
 ]
 
 [[package]]
+name = "crypto-primitives"
+version = "0.1.0"
+source = "git+https://github.com/WyattAu/crypto-primitives?rev=f38948a0ec69c1a8b0efbbdea0f4b7f8d1c04663#f38948a0ec69c1a8b0efbbdea0f4b7f8d1c04663"
+
+[[package]]
 name = "ctutils"
 version = "0.4.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4344,6 +4349,7 @@ dependencies = [
 name = "pdfcraft-export"
 version = "0.8.0"
 dependencies = [
+ "crypto-primitives",
  "flate2",
 ]
 
@@ -8329,6 +8335,7 @@ name = "xtask"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "crypto-primitives",
  "lopdf",
  "pdfcraft-cos",
  "pdfcraft-oracle",

@@ -1061,6 +1061,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "civil-date"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "427e808f181aa0fdf454a474bf05140a64aed05aab4fd19b0290a101fe82892a"
+
+[[package]]
 name = "clap"
 version = "4.6.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4394,6 +4400,7 @@ name = "pdfcraft-js"
 version = "0.8.0"
 dependencies = [
  "boa_engine",
+ "civil-date",
  "script-gate-kit",
 ]
 

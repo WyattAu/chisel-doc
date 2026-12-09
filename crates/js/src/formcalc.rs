@@ -12,6 +12,8 @@
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
+use civil_date::CivilDate;
+
 use crate::Limits;
 use crate::xfa::{
     HNode, XHost, XfaDoc, XfaEffect, XfaEvent, XfaKind, XfaNode, XfaOutcome, child_named, clip, clip_result, descendants_named, instances,
@@ -1834,22 +1836,13 @@ impl Interp<'_> {
 /// FormCalc's epoch offset: 1900-01-01 is day 1, so 1970-01-01 is day 25_568.
 const FORMCALC_EPOCH_OFFSET: i64 = 25_568;
 
-/// Days from 1900-01-01 (day 1, as FormCalc counts) to a civil date.
-fn days_from_civil(y: i64, m: u32, d: u32) -> i64 {
-    civil_date::days_from_civil(y, m, d) + FORMCALC_EPOCH_OFFSET
-}
-
-fn civil_from_days(n: i64) -> (i64, u32, u32) {
-    civil_date::civil_from_days(n - FORMCALC_EPOCH_OFFSET)
-}
-
 /// Day numbers (and years) beyond this are refused rather than computed.
 const MAX_DAYS: f64 = 1e8;
 
 const MONTHS: [&str; 12] = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 /// Parse `text` as a date by `picture` (`YYYY-MM-DD`, `MM/DD/YYYY`, `MMM D, YYYY`, …).
-fn parse_date(text: &str, picture: &str) -> Option<(i64, u32, u32)> {
+fn parse_date(text: &str, picture: &str) -> Option<CivilDate> {
     let pic: Vec<char> = picture.chars().collect();
     let txt: Vec<char> = text.trim().chars().collect();
     let (mut y, mut m, mut d) = (None, None, None);
@@ -1899,17 +1892,10 @@ fn parse_date(text: &str, picture: &str) -> Option<(i64, u32, u32)> {
         }
     }
     let (y, m, d) = (y?, m.unwrap_or(1), d.unwrap_or(1));
-    ((-200_000..=200_000).contains(&y) && (1..=12).contains(&m) && (1..=days_in(y, m)).contains(&d)).then_some((y, m, d))
-}
-
-/// Number of days in month `m` (1-12) of year `y`, leap years included.
-fn days_in(y: i64, m: u32) -> u32 {
-    match m {
-        2 if (y % 4 == 0 && y % 100 != 0) || y % 400 == 0 => 29,
-        2 => 28,
-        4 | 6 | 9 | 11 => 30,
-        _ => 31,
-    }
+    // The parser's own window is narrower than CivilDate's; the validated
+    // date is the boundary conversion, so nothing downstream re-checks it.
+    let date = CivilDate::try_from((y, i64::from(m), i64::from(d))).ok()?;
+    (-200_000..=200_000).contains(&y).then_some(date)
 }
 
 fn format_date(y: i64, m: u32, d: u32, picture: &str) -> String {
@@ -2232,10 +2218,11 @@ impl Interp<'_> {
                     let days = parse_num(&text).filter(|d| is_numeric_text(&text) && d.abs() < MAX_DAYS).map(|d| d as i64);
                     return Ok(match days {
                         Some(d) => {
-                            let (y, m, dd) = civil_from_days(d);
-                            Val::Str(format_date(y, m, dd, &pic))
+                            let date = CivilDate::from_days(d - FORMCALC_EPOCH_OFFSET);
+                            Val::Str(format_date(date.year(), date.month(), date.day(), &pic))
                         }
-                        None => parse_date(&text, "YYYY-MM-DD").map_or(Val::Str(text), |(y, m, d)| Val::Str(format_date(y, m, d, &pic))),
+                        None => parse_date(&text, "YYYY-MM-DD")
+                            .map_or(Val::Str(text), |date| Val::Str(format_date(date.year(), date.month(), date.day(), &pic))),
                     });
                 }
                 let num = self.to_num(&v);
@@ -2266,7 +2253,9 @@ impl Interp<'_> {
                 let s = self.arg_str(args, 1)?;
                 if pic.to_ascii_uppercase().contains("YY") {
                     // The canonical form of a date is ISO.
-                    return Ok(parse_date(&s, &pic).map_or(Val::Null, |(y, m, d)| Val::Str(format_date(y, m, d, "YYYY-MM-DD"))));
+                    return Ok(
+                        parse_date(&s, &pic).map_or(Val::Null, |date| Val::Str(format_date(date.year(), date.month(), date.day(), "YYYY-MM-DD")))
+                    );
                 }
                 let cleaned: String = s.chars().filter(|c| c.is_ascii_digit() || *c == '.' || *c == '-').collect();
                 parse_num(&cleaned).map_or(Val::Null, Val::Num)
@@ -2298,7 +2287,7 @@ impl Interp<'_> {
                 let s = self.arg_str(args, 0)?;
                 let pic = if lower == "isodate2num" || args.len() < 2 { "YYYY-MM-DD".to_string() } else { self.arg_str(args, 1)? };
                 let parsed = parse_date(&s, &pic).or_else(|| parse_date(&s, "YYYYMMDD")).or_else(|| parse_date(&s, "YYYY-MM-DD"));
-                parsed.map_or(Val::Num(0.0), |(y, m, d)| Val::Num(days_from_civil(y, m, d) as f64))
+                parsed.map_or(Val::Num(0.0), |date| Val::Num((date.to_days() + FORMCALC_EPOCH_OFFSET) as f64))
             }
             "num2date" => {
                 let days = self.arg_num(args, 0)?;
@@ -2306,8 +2295,8 @@ impl Interp<'_> {
                 if !days.is_finite() || days.abs() >= MAX_DAYS {
                     return Ok(Val::Null);
                 }
-                let (y, m, d) = civil_from_days(days as i64);
-                Val::Str(format_date(y, m, d, &pic))
+                let date = CivilDate::from_days(days as i64 - FORMCALC_EPOCH_OFFSET);
+                Val::Str(format_date(date.year(), date.month(), date.day(), &pic))
             }
             "datefmt" | "localdatefmt" => {
                 let style = if args.is_empty() { 0.0 } else { self.arg_num(args, 0)? };
@@ -2552,12 +2541,12 @@ mod tests {
 
     #[test]
     fn dates_round_trip_through_formcalc_day_numbers() {
-        assert_eq!(days_from_civil(1900, 1, 1), 1);
-        assert_eq!(days_from_civil(1970, 1, 1), 25_568);
-        assert_eq!(civil_from_days(days_from_civil(2024, 2, 29)), (2024, 2, 29));
-        assert_eq!(parse_date("2001-02-03", "YYYY-MM-DD"), Some((2001, 2, 3)));
-        assert_eq!(parse_date("Feb 3, 2001", "MMM D, YYYY"), Some((2001, 2, 3)));
-        assert_eq!(parse_date("2/3/01", "M/D/YY"), Some((2001, 2, 3)));
+        assert_eq!(CivilDate::new(1900, 1, 1).map(|d| d.to_days() + FORMCALC_EPOCH_OFFSET), Some(1));
+        assert_eq!(CivilDate::new(1970, 1, 1).map(|d| d.to_days() + FORMCALC_EPOCH_OFFSET), Some(25_568));
+        assert_eq!(CivilDate::new(2024, 2, 29).map(|d| CivilDate::from_days(d.to_days())), CivilDate::new(2024, 2, 29));
+        assert_eq!(parse_date("2001-02-03", "YYYY-MM-DD"), CivilDate::new(2001, 2, 3));
+        assert_eq!(parse_date("Feb 3, 2001", "MMM D, YYYY"), CivilDate::new(2001, 2, 3));
+        assert_eq!(parse_date("2/3/01", "M/D/YY"), CivilDate::new(2001, 2, 3));
         assert_eq!(format_date(2001, 2, 3, "MMMM D, YYYY"), "February 3, 2001");
         assert_eq!(word_num(1234.5, true), "One Thousand Two Hundred Thirty-Four Dollars And 50 Cents");
         assert_eq!(num_text(3.0), "3");

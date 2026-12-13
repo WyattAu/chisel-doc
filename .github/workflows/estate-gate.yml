@@ -33,7 +33,7 @@ jobs:
   # codecs the plain runner lacks; upstream ci.yml covers the default build.
   # The reusable workflow always additionally checks --no-default-features.
   workspace-gate:
-    uses: WyattAu/engineering-standards/.github/workflows/rust-kit.yml@main
+    uses: WyattAu/engineering-standards/.github/workflows/rust-kit.yml@kit-v1
     with:
       tier: c
       all-features: false
@@ -62,14 +62,14 @@ jobs:
   # the same ratchet, after the inherited test suites are triaged under miri
   # locally (60-min job timeout forbids switching them on blind).
   gate-parser-cos:
-    uses: WyattAu/engineering-standards/.github/workflows/rust-kit.yml@main
+    uses: WyattAu/engineering-standards/.github/workflows/rust-kit.yml@kit-v1
     with:
       tier: a
       package: pdfcraft-cos
       all-features: false
 
   gate-parser-js:
-    uses: WyattAu/engineering-standards/.github/workflows/rust-kit.yml@main
+    uses: WyattAu/engineering-standards/.github/workflows/rust-kit.yml@kit-v1
     with:
       tier: a
       package: pdfcraft-js

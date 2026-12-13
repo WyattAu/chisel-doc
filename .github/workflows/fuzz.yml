@@ -43,11 +43,11 @@ jobs:
           - { dir: crates/cos, target: lexer_object }
           - { dir: crates/js, target: run }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@nightly
-      - uses: Swatinem/rust-cache@v2
+      - uses: dtolnay/rust-toolchain@433b34784f5b975f1a98afdfcd8723899f9db394 # nightly 2026-12-13
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           key: fuzz-smoke-${{ matrix.harness.target }}
       - name: Fuzz (${{ matrix.harness.target }})
@@ -55,7 +55,7 @@ jobs:
         run: cargo fuzz run ${{ matrix.harness.target }} -- -runs=20000 -max_len=4096 -max_total_time=60
       - name: Upload crash artifacts
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: fuzz-crash-${{ matrix.harness.target }}-${{ github.run_number }}
           path: ${{ matrix.harness.dir }}/fuzz/artifacts/${{ matrix.harness.target }}
@@ -74,11 +74,11 @@ jobs:
           - { dir: crates/cos, target: lexer_object }
           - { dir: crates/js, target: run }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@nightly
-      - uses: Swatinem/rust-cache@v2
+      - uses: dtolnay/rust-toolchain@433b34784f5b975f1a98afdfcd8723899f9db394 # nightly 2026-12-13
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           key: fuzz-deep-${{ matrix.harness.target }}
       - name: Fuzz (${{ matrix.harness.target }})
@@ -86,7 +86,7 @@ jobs:
         run: cargo fuzz run ${{ matrix.harness.target }} -- -max_total_time=900 -max_len=65536
       - name: Upload findings
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: fuzz-deep-${{ matrix.harness.target }}-${{ github.run_number }}
           path: ${{ matrix.harness.dir }}/fuzz/artifacts/${{ matrix.harness.target }}

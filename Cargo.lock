@@ -4533,7 +4533,7 @@ version = "0.8.0"
 dependencies = [
  "aes",
  "aws-lc-rs",
- "base64 0.22.1",
+ "base64 0.23.1",
  "bp256",
  "bp384",
  "cbc",
@@ -4570,7 +4570,7 @@ name = "pdfcraft-ui-egui"
 version = "0.8.0"
 dependencies = [
  "arboard",
- "base64 0.22.1",
+ "base64 0.23.1",
  "bytemuck",
  "chisel-assets",
  "chisel-audit",
@@ -4632,7 +4632,7 @@ dependencies = [
 name = "pdfcraft-xfa"
 version = "0.8.0"
 dependencies = [
- "base64 0.22.1",
+ "base64 0.23.1",
  "image",
  "pdfcraft-cos",
  "pdfcraft-fonts",

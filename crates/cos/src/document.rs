@@ -8,6 +8,8 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::{Arc, Mutex, Weak};
 
+use units::limits;
+
 use crate::CosError;
 use crate::object::{Dict, ObjRef, Object};
 use crate::parser::{Lexer, is_whitespace, parse_indirect, parse_indirect_shared};
@@ -97,7 +99,7 @@ enum XrefIndex {
 }
 
 const MAX_COMPACT_XREF_ROWS: usize = 2_000_000;
-const MAX_COMPACT_XREF_BYTES: usize = 64 * 1024 * 1024;
+const MAX_COMPACT_XREF_BYTES: usize = 64 * limits::MIB;
 
 impl XrefSection {
     fn has_any_entry(&self) -> bool {
@@ -378,7 +380,7 @@ pub(crate) struct ObjectReader {
 
 impl ObjectReader {
     const OBJECTS: usize = 128;
-    const STREAM_BYTES: usize = 8 * 1024 * 1024;
+    const STREAM_BYTES: usize = 8 * limits::MIB;
 
     pub(crate) fn get(&mut self, reference: ObjRef) -> Arc<Object> {
         self.try_get(reference).unwrap_or_else(|_| Arc::new(Object::Null))
@@ -960,10 +962,10 @@ impl Document {
     /// that only costs re-parsing, never correctness. Eviction keeps just the newcomer:
     /// file-backed views re-parse cheaply and editor working sets stay far below 1024.
     const EDITOR_CACHE_OBJECTS: usize = 1024;
-    const EDITOR_CACHE_BYTES: usize = 32 * 1024 * 1024;
+    const EDITOR_CACHE_BYTES: usize = 32 * limits::MIB;
     /// Object streams decode to megabytes each, so fewer are kept than plain objects.
     const EDITOR_OBJSTM_OBJECTS: usize = 256;
-    const EDITOR_OBJSTM_BYTES: usize = 32 * 1024 * 1024;
+    const EDITOR_OBJSTM_BYTES: usize = 32 * limits::MIB;
     /// Newcomers above this force a full accounting pass even below the count cap:
     /// `EDITOR_CACHE_BYTES / 128`, so 128 large newcomers always trigger a pass before the
     /// byte budget can double.
@@ -2417,7 +2419,7 @@ mod tests {
         let mut source = Document::new_empty();
         let objects: Vec<_> = (0..40)
             .map(|i| {
-                let mut value = vec![b'y'; 1024 * 1024];
+                let mut value = vec![b'y'; limits::MIB];
                 value[..4].copy_from_slice(&(i as u32).to_le_bytes());
                 Object::Ref(source.add(Object::String(crate::PdfString::literal(value))))
             })

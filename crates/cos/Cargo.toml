@@ -12,6 +12,7 @@ workspace = true
 pdfcraft-crypt = { workspace = true }
 pdfcraft-filters = { workspace = true }
 thiserror = { workspace = true }
+units-kit = { workspace = true }
 
 [dev-dependencies]
 pdfcraft-oracle = { workspace = true }

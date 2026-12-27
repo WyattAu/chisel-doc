@@ -25,6 +25,9 @@ craft-quit = { git = "https://github.com/storytold/craft-libs", version = "0.1.0
 crypto-primitives = { git = "https://github.com/WyattAu/crypto-primitives", rev = "f38948a0ec69c1a8b0efbbdea0f4b7f8d1c04663" }
 # Shared system spooler; document composition remains in pdfcraft-print.
 craft-print = { git = "https://github.com/storytold/craft-libs", version = "0.1.0", rev = "666c358065261a2816b376fa3bb10538dbf53040" }
+# Estate unit-scale constants: binary byte sizes and exact time durations (one
+# home, no silent re-derivation); the lib target is named `units`.
+units-kit = "0.2"
 # internal
 pdfcraft-geom = { path = "crates/geom", version = "0.8.0" }
 pdfcraft-filters = { path = "crates/filters", version = "0.8.0" }

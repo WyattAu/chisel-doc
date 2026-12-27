@@ -11,6 +11,7 @@ use std::sync::Arc;
 use egui::{Align2, Color32, CornerRadius, Pos2, Rect, Sense, Stroke, TextureHandle, TextureOptions, Vec2, pos2, vec2};
 use pdfcraft_engine::{DocId, Edit};
 use pdfcraft_render::{DestView, DocInfo, LayerOp, LinkTarget, PRINT_TAG, PageText, RenderPool, RenderRequest, RequestKind, Tile, device_pixels};
+use units::limits;
 
 use crate::theme::{self, Tokens};
 use crate::{ChiselDocsApp, QuickTool, RightPanel, comments, icons, widgets};
@@ -42,10 +43,10 @@ pub(crate) const BASE_SIDE: f32 = 2048.0;
 /// images are sampled down instead of stretched.
 const THUMB_W: f32 = 240.0;
 const THUMB_H: f32 = 320.0;
-const THUMB_BYTES: usize = 24 * 1024 * 1024;
-const PAGE_BYTES: usize = 128 * 1024 * 1024;
-const TILE_BYTES: usize = 128 * 1024 * 1024;
-const UPLOAD_BYTES_PER_FRAME: usize = 16 * 1024 * 1024;
+const THUMB_BYTES: usize = 24 * limits::MIB;
+const PAGE_BYTES: usize = 128 * limits::MIB;
+const TILE_BYTES: usize = 128 * limits::MIB;
+const UPLOAD_BYTES_PER_FRAME: usize = 16 * limits::MIB;
 const RESULTS_PER_FRAME: usize = 8;
 /// A defensive ceiling for unusually large viewports / n-up previews.
 const MAX_THUMB_DEMAND: usize = 256;

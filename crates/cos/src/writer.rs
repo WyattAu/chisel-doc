@@ -11,6 +11,8 @@ use std::borrow::Cow;
 use std::collections::{BTreeMap, HashMap, VecDeque};
 use std::io::Write;
 
+use units::{limits, time};
+
 use crate::CosError;
 use crate::document::{Document, ObjectReader};
 use crate::object::{Dict, ObjRef, Object, PdfString, Stream};
@@ -159,7 +161,7 @@ impl Default for SaveOptions {
 const OBJSTM_SIZE: usize = 100;
 /// Keep a batch's serialized body small as well as limiting its object count. One object
 /// may exceed this target; it is emitted in its own object stream without retaining a batch.
-const OBJSTM_BYTES: usize = 8 * 1024 * 1024;
+const OBJSTM_BYTES: usize = 8 * limits::MIB;
 
 /// Where an object lives, for the cross-reference section.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -574,8 +576,9 @@ fn ensure_id(trailer: &mut Dict, opts: &SaveOptions, content: &[u8]) {
 
 /// A PDF date string for "now" given seconds since the Unix epoch (UTC).
 pub fn pdf_date(unix_secs: i64) -> String {
-    let days = unix_secs.div_euclid(86_400);
-    let secs = unix_secs.rem_euclid(86_400);
+    // u64 const widened to the i64 domain: PDF dates may predate the epoch.
+    let days = unix_secs.div_euclid(time::SECS_PER_DAY as i64);
+    let secs = unix_secs.rem_euclid(time::SECS_PER_DAY as i64);
     // Civil-from-days (Howard Hinnant's algorithm).
     let z = days + 719_468;
     let era = z.div_euclid(146_097);

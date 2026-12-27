@@ -12,6 +12,7 @@ use std::time::SystemTime;
 use egui::{Align, Color32, CornerRadius, Layout, Modifiers, Rect, Sense, Stroke, vec2};
 use egui_extras::{Column, TableBuilder};
 use pdfcraft_engine::SourceProblem;
+use units::time;
 
 use crate::theme::{self, Tokens};
 use crate::{ChiselDocsApp, icons, widgets};
@@ -1850,7 +1851,7 @@ fn grip(ui: &egui::Ui, rect: Rect, colour: Color32) {
 /// How long ago `time` was ("5 min ago"); a date after a week. Relative times need no time zone.
 pub(crate) fn ago(time: SystemTime) -> String {
     let secs = SystemTime::now().duration_since(time).map(|d| d.as_secs()).unwrap_or(0);
-    let (mins, hours, days) = (secs / 60, secs / 3600, secs / 86_400);
+    let (mins, hours, days) = (secs / time::SECS_PER_MINUTE, secs / time::SECS_PER_HOUR, secs / time::SECS_PER_DAY);
     match () {
         _ if mins == 0 => tl!("just now").to_string(),
         _ if hours == 0 => crate::i18n::fmt(tl!("{n} min ago"), &[("n", &mins.to_string())]),
@@ -1864,8 +1865,8 @@ pub(crate) fn ago(time: SystemTime) -> String {
 /// `time` as "2026-10-08 14:05 UTC".
 fn utc_stamp(time: SystemTime) -> String {
     let secs = time.duration_since(SystemTime::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
-    let days = i64::try_from(secs / 86_400).unwrap_or(0);
-    let rem = secs % 86_400;
+    let days = i64::try_from(secs / time::SECS_PER_DAY).unwrap_or(0);
+    let rem = secs % time::SECS_PER_DAY;
     // Civil date from days since 1970-01-01 (Howard Hinnant's algorithm).
     let z = days + 719_468;
     let era = z.div_euclid(146_097);

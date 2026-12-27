@@ -7,11 +7,13 @@ use std::collections::HashSet;
 use std::io::Read as _;
 use std::path::{Path, PathBuf};
 
+use units::bytes;
+
 // A configured directory may contain unrelated files or symlink cycles. Bound the walk.
 const MAX_ENTRIES: usize = 32_768;
 const MAX_DEPTH: usize = 16;
 const MAX_CONFIGS: usize = 256;
-const MAX_CONFIG_BYTES: u64 = 1024 * 1024;
+const MAX_CONFIG_BYTES: u64 = bytes::MIB;
 
 #[derive(Default)]
 struct Directories {

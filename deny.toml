@@ -66,6 +66,10 @@ ignore = [
     # winprint's fmt-derive (craft-print's Windows spooler), so it runs at compile time on Windows
     # and is not in the binary.
     { id = "RUSTSEC-2024-0370", reason = "compile-time proc macro of winprint's fmt-derive (craft-print Windows printing, #1107)" },
+    # 2026-12-29: chrono unmaintained, no in-range fix. Estate is migrating
+    # chrono -> jiff (CHRONO-JIFF-DUALRUN.md in auditlog, billing-kit, flag-kit,
+    # tokenkit, scim-kit, authbox). TODO: drop when chisel-doc is on jiff.
+    { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained, no in-range fix; estate jiff migration (CHRONO-JIFF-DUALRUN)" },
 ]
 
 # egui's default UI fonts (Ubuntu-Light, Hack, emoji-icon-font): font licences on the AGENTS.md
